@@ -1,0 +1,9 @@
+  [ ]   1  Write the Scrum report          High  
+  [x]   2  Prepare the Sprint Review demo  Medium
+  [ ]   3  Refactor the persistence layer  Low   
+Completed task 1: Write the Scrum report
+Updated task 3: Refactor the JSON storage (High)
+Deleted task 2: Prepare the Sprint Review demo
+  [x]   1  Write the Scrum report     High  
+  [ ]   3  Refactor the JSON storage  High  
+2 task(s): 1 done, 1 open

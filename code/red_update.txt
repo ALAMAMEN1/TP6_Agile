@@ -1,0 +1,29 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________________ test_update_modifies_title_and_priority ____________________
+
+    def test_update_modifies_title_and_priority():
+        manager = TaskManager()
+        task = manager.add("Buy milk")
+    
+>       manager.update(task.id, title="Buy bread", priority="High")
+
+tests/test_todo.py:107: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <todo.TaskManager object at 0x7b7e35f8de80>, task_id = 1
+
+    def update(
+        self,
+        task_id: int,
+        *,
+        title: str | None = None,
+        priority: str | None = None,
+    ) -> Task:
+>       raise NotImplementedError("not implemented yet")
+E       NotImplementedError: not implemented yet
+
+todo.py:100: NotImplementedError
+=========================== short test summary info ============================
+FAILED tests/test_todo.py::test_update_modifies_title_and_priority - NotImple...
+1 failed in 0.03s

@@ -1,0 +1,1264 @@
+%=====================================================================
+%  Practical Work No. 6 — Agile XP
+%  Mohamed Khider University of Biskra — Department of Computer Science
+%  Module: Agile Management Methods — 2026/2027
+%  User stories, TDD, pair programming, CI, refactoring, small releases.
+%  Compile with pdfLaTeX (latexmk -pdf main.tex).
+%=====================================================================
+\documentclass[11pt,a4paper]{article}
+
+%------------------------- fonts & encoding --------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathpazo}                       % Palatino text + math
+\usepackage[scaled=0.86]{helvet}            % Helvetica for sans headings
+
+%------------------------- page & colours ---------------------------
+\usepackage[a4paper,margin=2.15cm,top=2.25cm,bottom=2.25cm,
+            headheight=23.5pt,headsep=10pt,footskip=19pt]{geometry}
+\usepackage{xcolor}
+\definecolor{umkred}{HTML}{C1121F}
+\definecolor{umkgreen}{HTML}{176B3A}
+\definecolor{umkgold}{HTML}{C9A227}
+\definecolor{navy}{HTML}{123A5A}
+\definecolor{ink}{HTML}{1F2933}
+\definecolor{slate}{HTML}{5B6B7B}
+\definecolor{mist}{HTML}{F2F6FA}
+\definecolor{teal}{HTML}{0F7C8C}
+\definecolor{orange}{HTML}{C56A0A}
+\definecolor{postit}{HTML}{E8B31B}
+\definecolor{codebg}{HTML}{F7F9FB}
+
+%------------------------- packages --------------------------------
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,array,tabularx,colortbl,multirow,makecell}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{caption}
+\usepackage[explicit]{titlesec}
+\usepackage{fancyhdr}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,
+                fit,backgrounds,decorations.pathreplacing}
+\usepackage{fontawesome5}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{needspace}
+% Break the page only when the requested space is really unavailable.
+\makeatletter
+\newcommand{\keepspace}[1]{\needspace{#1}}
+\makeatother
+\usepackage[hidelinks]{hyperref}
+
+%------------------------- personal data ----------------------------
+\newcommand{\studentname}{Mamen Ala Eddine}
+\newcommand{\studentgroup}{Group 1 --- Section 1}
+\newcommand{\studentid}{Registration No.\ 202335264515}
+\newcommand{\teacher}{Dr.\ Ouaar Hanane}
+
+%------------------------- general layout ---------------------------
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\renewcommand{\arraystretch}{1.18}
+\setlength{\tabcolsep}{6pt}
+\setcounter{tocdepth}{1}
+
+\captionsetup{font={small,sf},labelfont={bf,color=navy},
+              labelsep=quad,justification=centering,skip=7pt,hypcap=false}
+\captionsetup[table]{position=top,skip=5pt}
+
+%------------------------- headers & footers ------------------------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{slate}Agile Management Methods}
+\fancyhead[R]{\sffamily\footnotesize\color{slate}Practical Work 6 --- Agile XP}
+\fancyfoot[L]{\sffamily\scriptsize\color{slate}UMKB --- Department of Computer Science}
+\fancyfoot[C]{\colorbox{navy}{\textcolor{white}{\sffamily\bfseries\footnotesize\,\thepage\,}}}
+\fancyfoot[R]{\sffamily\scriptsize\color{slate}2026 / 2027}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\headrule}{%
+  \vspace{2pt}\hbox to\headwidth{%
+    \color{umkred}\rule{0.34\headwidth}{1.1pt}%
+    \color{umkgold}\rule{0.33\headwidth}{1.1pt}%
+    \color{umkgreen}\rule{0.33\headwidth}{1.1pt}}}
+
+%------------------------- section styles ---------------------------
+\titleformat{\section}[block]
+  {\sffamily\Large\bfseries}
+  {}{0pt}
+  {\raisebox{-2pt}{\colorbox{navy}{\textcolor{white}{\strut\thesection}}}%
+   \hspace{0.6em}\textcolor{navy}{#1}}
+  [\vspace{-0.55em}{\color{umkgold}\rule{\textwidth}{1.1pt}}]
+\titleformat{name=\section,numberless}[block]
+  {\sffamily\Large\bfseries\color{navy}}{}{0pt}{#1}
+  [\vspace{-0.55em}{\color{umkgold}\rule{\textwidth}{1.1pt}}]
+\titlespacing*{\section}{0pt}{2.2ex plus .3ex}{1.5ex}
+
+\titleformat{\subsection}[block]
+  {\sffamily\large\bfseries}
+  {}{0pt}
+  {\textcolor{umkred}{\rule[-0.08em]{3pt}{0.95em}}%
+   \hspace{0.5em}\textcolor{navy}{#1}}
+\titlespacing*{\subsection}{0pt}{1.7ex plus .2ex}{0.9ex}
+
+\setlist[itemize]{leftmargin=1.4em,itemsep=1pt,topsep=2pt,parsep=0pt}
+\setlist[enumerate]{leftmargin=1.7em,itemsep=2pt,topsep=2pt,parsep=0pt}
+
+%------------------------- boxes -----------------------------------
+\newtcolorbox{keybox}[1][Key idea]{enhanced,breakable,
+  colback=umkgold!7,colframe=umkgold!80!black,boxrule=0.5pt,
+  arc=3pt,left=8pt,right=8pt,top=5pt,bottom=7pt,
+  title={\faIcon{lightbulb}\hspace{0.5em}#1},
+  fonttitle=\sffamily\bfseries\small,coltitle=white,
+  colbacktitle=umkgold!80!black,toptitle=2pt,bottomtitle=2pt}
+
+\newtcolorbox{answerbox}[1][Answer]{enhanced,breakable,
+  colback=umkgreen!5,colframe=umkgreen,boxrule=0.5pt,
+  arc=3pt,left=8pt,right=8pt,top=5pt,bottom=7pt,
+  title={\faIcon{check-circle}\hspace{0.5em}#1},
+  fonttitle=\sffamily\bfseries\small,coltitle=white,
+  colbacktitle=umkgreen,toptitle=2pt,bottomtitle=2pt}
+
+\newtcolorbox{warnbox}[1][Caution]{enhanced,breakable,
+  colback=umkred!4,colframe=umkred,boxrule=0.5pt,
+  arc=3pt,left=8pt,right=8pt,top=5pt,bottom=7pt,
+  title={\faIcon{exclamation-triangle}\hspace{0.5em}#1},
+  fonttitle=\sffamily\bfseries\small,coltitle=white,
+  colbacktitle=umkred,toptitle=2pt,bottomtitle=2pt}
+
+\newtcolorbox{abstractbox}{enhanced,breakable,
+  colback=mist,colframe=navy,boxrule=0pt,leftrule=4pt,
+  arc=2pt,left=10pt,right=10pt,top=8pt,bottom=8pt}
+
+% table header helper
+\newcommand{\thd}[1]{\textcolor{white}{\sffamily\bfseries #1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+%------------------------- code listings ---------------------------
+\lstdefinestyle{py}{
+  language=Python,
+  backgroundcolor=\color{codebg},
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\color{navy}\bfseries,
+  commentstyle=\color{slate}\itshape,
+  stringstyle=\color{umkred!85!black},
+  numbers=left, numberstyle=\tiny\color{slate}, numbersep=7pt,
+  frame=leftline, rulecolor=\color{umkgold!75!black}, framesep=6pt,
+  breaklines=true, breakatwhitespace=false, showstringspaces=false,
+  tabsize=4, upquote=true, columns=fullflexible, keepspaces=true,
+  extendedchars=true, inputencoding=utf8,
+  aboveskip=8pt, belowskip=6pt,
+}
+\lstdefinestyle{term}{
+  backgroundcolor=\color{codebg},
+  basicstyle=\ttfamily\scriptsize,
+  frame=leftline, rulecolor=\color{teal}, framesep=6pt,
+  breaklines=true, showstringspaces=false, columns=fullflexible,
+  extendedchars=true, inputencoding=utf8, numbers=none,
+  aboveskip=8pt, belowskip=6pt,
+}
+\lstset{style=py}
+
+%=====================================================================
+\begin{document}
+\raggedbottom
+\renewcommand{\floatpagefraction}{0.9}
+\renewcommand{\textfraction}{0.08}
+%=====================================================================
+%  COVER PAGE
+%=====================================================================
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay,font=\sffamily]
+  % ---- top band -------------------------------------------------
+  \fill[navy] (current page.north west) rectangle ($(current page.north east)+(0,-3.45)$);
+  \fill[umkred] ($(current page.north west)+(0,-3.45)$) rectangle ($(current page.north east)+(0,-3.60)$);
+  \fill[umkgold] ($(current page.north west)+(0,-3.60)$) rectangle ($(current page.north east)+(0,-3.75)$);
+  \fill[umkgreen] ($(current page.north west)+(0,-3.75)$) rectangle ($(current page.north east)+(0,-3.95)$);
+
+  \node[white,align=center,font=\footnotesize] at ($(current page.north)+(0,-1.35)$)
+    {People's Democratic Republic of Algeria\\[3pt]
+     Ministry of Higher Education and Scientific Research};
+
+  % ---- university identity --------------------------------------
+  \node[anchor=north] at ($(current page.north)+(0,-4.5)$)
+    {\includegraphics[height=2.95cm]{assets/logo.png}};
+
+  \node[anchor=north,align=center] at ($(current page.north)+(0,-7.55)$)
+    {\textcolor{navy}{\fontsize{21}{25}\selectfont\bfseries Mohamed Khider University of Biskra}};
+  \node[anchor=north,align=center,text=slate,font=\small] at ($(current page.north)+(0,-8.45)$)
+    {Faculty of Exact Sciences \quad$\bullet$\quad Department of Computer Science};
+
+  % ---- module & title --------------------------------------------
+  \node[anchor=north,align=center] at ($(current page.north)+(0,-9.75)$)
+    {\textcolor{umkgold!70!black}{\sffamily\bfseries\small MODULE: AGILE MANAGEMENT METHODS}};
+
+  \node[anchor=north,align=center] at ($(current page.north)+(0,-10.75)$)
+    {\textcolor{umkred}{\sffamily\bfseries\small PRACTICAL WORK No.\ 6}};
+
+  \node[anchor=north,align=center] at ($(current page.north)+(0,-11.65)$)
+    {\textcolor{navy}{\fontsize{31}{35}\selectfont\bfseries Agile XP}};
+
+  \node[anchor=north,align=center,text=slate,font=\normalsize\itshape,text width=13.5cm] at ($(current page.north)+(0,-12.75)$)
+    {Extreme Programming applied to a To-Do List application: user stories, TDD, pair programming and small releases};
+
+  \draw[umkgold,line width=1.4pt] ($(current page.north)+(-5.2,-14.05)$) -- ($(current page.north)+(5.2,-14.05)$);
+
+  % ---- information cards -----------------------------------------
+  \node[fill=mist,rounded corners=7pt,draw=navy!18,line width=0.6pt,
+        minimum width=7.1cm,minimum height=3.0cm,align=center,inner sep=7pt]
+    at ($(current page.north)+(-4.15,-16.0)$)
+    {\begin{tabular}{c}
+       {\sffamily\scriptsize\color{slate}PREPARED BY}\\[4pt]
+       {\sffamily\bfseries\large\color{navy}\studentname}\\[3pt]
+       {\sffamily\scriptsize\studentgroup}\\[1pt]
+       {\sffamily\scriptsize\studentid}
+     \end{tabular}};
+
+  \node[fill=mist,rounded corners=7pt,draw=navy!18,line width=0.6pt,
+        minimum width=7.1cm,minimum height=3.0cm,align=center,inner sep=7pt]
+    at ($(current page.north)+(4.15,-16.0)$)
+    {\begin{tabular}{c}
+       {\sffamily\scriptsize\color{slate}SUPERVISED BY}\\[4pt]
+       {\sffamily\bfseries\large\color{navy}\teacher}\\[3pt]
+       {\sffamily\scriptsize Level: 4\textsuperscript{th}-year Engineer}\\[1pt]
+       {\sffamily\scriptsize Option: Software Engineering}
+     \end{tabular}};
+
+  % ---- key idea --------------------------------------------------
+  \node[draw=umkgold!65!black,line width=0.6pt,fill=umkgold!6,rounded corners=5pt,
+        text width=12.4cm,align=center,inner sep=8pt]
+    at ($(current page.north)+(0,-21.15)$)
+    {\itshape\small\color{slate}``XP is a lightweight, efficient, low-risk,
+     flexible, predictable, scientific, and fun way to develop software.''};
+
+  \node[align=center,text=slate,font=\scriptsize] at ($(current page.north)+(0,-23.45)$)
+    {Complete answer report --- Exercises 1 to 9 and the software application\\
+     Module \emph{Agile Management Methods} --- 4\textsuperscript{th}-year Engineer};
+
+  % ---- bottom band -----------------------------------------------
+  \fill[navy] ($(current page.south west)+(0,1.55)$) rectangle (current page.south east);
+  \fill[umkgold] ($(current page.south west)+(0,1.62)$) rectangle ($(current page.south east)+(0,1.55)$);
+  \node[white,font=\sffamily\small] at ($(current page.south)+(0,0.78)$)
+    {Academic Year 2026 / 2027};
+\end{tikzpicture}
+\end{titlepage}
+
+%=====================================================================
+%  ABSTRACT + CONTENTS
+%=====================================================================
+\pagenumbering{roman}
+\setcounter{page}{1}
+
+\begin{abstractbox}
+{\sffamily\bfseries\color{navy}ABSTRACT}\\[4pt]
+This report applies Extreme Programming to a small To-Do List application with
+five functions: add, delete, modify, complete and search a task. The five
+requirements are first written as user stories with acceptance criteria, then
+sliced into small releases whose first increment only adds and displays a task.
+The core of the work is a genuine Red--Green--Refactor log: the failing tests are
+shown, the minimal code that makes each one pass is shown, and the refactoring
+that follows is shown with the test suite still green. Pair programming,
+continuous integration, a real refactoring of duplicated validation code, and
+the treatment of late customer feedback (task priorities) are then documented.
+The report ends with the completed XP-practices table, the XP development cycle
+and the 21-test application itself.\\[3pt]
+{\sffamily\scriptsize\color{slate}\textbf{Keywords:} Extreme Programming, user stories,
+small releases, test-driven development, red--green--refactor, pair programming,
+continuous integration, refactoring, customer feedback.}
+\end{abstractbox}
+
+\vspace{4pt}
+\renewcommand{\contentsname}{Contents}
+\tableofcontents
+
+\clearpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+%=====================================================================
+\section{Introduction and scope}
+%=====================================================================
+
+\subsection{The case study}
+A university wants a simple \emph{To-Do List} application that lets a user add a
+task, delete it, modify it, mark it as completed and search for it. The customer
+(the teacher, in this practical work) expects to give feedback regularly and
+explicitly warns that the requirements may change during development.
+
+That last sentence is decisive. It rules out a process that freezes the
+requirements at the start and delivers once; it calls for a process that
+produces working software in very small increments and re-plans after each one.
+This is exactly the problem Extreme Programming addresses.
+
+\subsection{Why XP for this project}
+\begin{itemize}
+  \item \textbf{Change is expected.} The customer already announces that
+        requirements will move; XP absorbs a change by adding a story to the
+        next release rather than by renegotiating a frozen contract.
+  \item \textbf{Quality cannot be postponed.} A To-Do application is small, but
+        the same mistakes as in a large system are possible: duplicated
+        validation, inconsistent identifiers, data loss on save. XP attacks them
+        continuously with tests, pairing and refactoring instead of a final
+        testing phase.
+  \item \textbf{The team is small.} Two Developers can pair, own the code
+        collectively and integrate several times a day.
+  \item \textbf{The customer is available.} XP requires an on-site customer who
+        answers questions and reviews each small release; here the teacher plays
+        that role during the practical sessions.
+\end{itemize}
+
+\subsection{XP in one page}
+Extreme Programming is organised around five values --- \emph{communication,
+simplicity, feedback, courage and respect} --- and a set of practices that
+reinforce each other. Figure~\ref{fig:practices} shows the eight practices
+practised in this report; none of them is useful alone. Tests make refactoring
+safe, refactoring keeps the design simple, simple design makes small releases
+possible, small releases produce feedback, and pairing plus continuous
+integration keep the team coordinated.
+
+\begin{center}
+\begin{minipage}{\linewidth}
+\centering
+\begin{tikzpicture}[font=\sffamily\scriptsize]
+  % an ellipse keeps the eight boxes readable while saving vertical space
+  \foreach \x/\y in {0/2.9, 2.97/2.05, 4.2/0, 2.97/-2.05,
+                     0/-2.9, -2.97/-2.05, -4.2/0, -2.97/2.05}
+    \draw[dashed,slate!45,line width=0.7pt] (0,0) -- (\x,\y);
+  % centre
+  \node[circle,draw=navy,fill=navy,text=white,minimum size=2.15cm,
+        align=center,inner sep=1pt] (xp) at (0,0)
+        {\textbf{\small XP}\\[-1pt]{\tiny values}};
+  % practices
+  \foreach \x/\y/\name in {%
+      0/2.9/User stories, 2.97/2.05/Simple design, 4.2/0/TDD,
+      2.97/-2.05/Pair programming, 0/-2.9/Continuous integration,
+      -2.97/-2.05/Refactoring, -4.2/0/Small releases,
+      -2.97/2.05/Customer feedback} {
+    \node[rounded corners=3pt,draw=umkred!55,fill=umkred!7,
+          text width=2.55cm,minimum height=0.82cm,align=center,inner sep=2pt]
+          at (\x,\y) {\name};
+  }
+  \node[align=center,font=\tiny,text=slate] at (0,-3.75)
+    {Communication \quad$\cdot$\quad Simplicity \quad$\cdot$\quad Feedback
+     \quad$\cdot$\quad Courage \quad$\cdot$\quad Respect};
+\end{tikzpicture}
+\captionof{figure}{The eight XP practices applied in this practical work, around
+the five XP values.}
+\label{fig:practices}
+\end{minipage}
+\end{center}
+
+%=====================================================================
+\section{Exercise 1 --- User stories}
+%=====================================================================
+
+\subsection{The story card}
+A user story is not a requirement document; it is a promise for a conversation.
+It is written on a card with three elements, often called the \emph{3 C's}:
+
+\begin{itemize}
+  \item \textbf{Card} --- a short sentence in the form
+        ``\emph{As a [user], I want [functionality], so that [benefit]}'';
+  \item \textbf{Conversation} --- the discussion with the customer that clarifies
+        the details, the edge cases and the wording;
+  \item \textbf{Confirmation} --- the acceptance criteria, written as observable
+        checks that will later become automated tests.
+\end{itemize}
+
+The estimate is expressed in story points, on the same relative scale as in the
+previous practical work (1, 2, 3, 5, 8), and is used by the customer to decide
+what fits in the next release.
+
+\subsection{The five stories}
+Table~\ref{tab:stories} contains the five required stories. Each one is small
+enough to be implemented in a few hours and verified by a handful of tests,
+which is precisely the XP criterion for a good story.
+
+\begin{center}\footnotesize\renewcommand{\arraystretch}{1.12}\begin{minipage}{\linewidth}
+\captionof{table}{User stories of the To-Do List application (16 story points).}
+\label{tab:stories}
+\begin{tabularx}{\textwidth}{@{}L{1.05cm}YL{1.45cm}C{0.95cm}L{4.9cm}@{}}
+\rowcolor{navy}
+\thd{ID} & \thd{User story} & \thd{Priority} & \thd{Pts} & \thd{Acceptance criteria (summary)}\\
+\rowcolor{mist}
+\textbf{US01} & As a user, I want to add a task so that I can organise my work. & \textcolor{umkred}{\bfseries High} & 3 & A non-empty title creates a task; an empty title is refused; the task appears in the list.\\
+\rowcolor{white}
+\textbf{US02} & As a user, I want to delete a task so that my list stays clean. & Medium & 3 & The task is removed; an unknown identifier raises a controlled error.\\
+\rowcolor{mist}
+\textbf{US03} & As a user, I want to modify a task so that I can correct it. & Medium & 2 & The title is replaced; an empty title is refused; other fields are unchanged.\\
+\rowcolor{white}
+\textbf{US04} & As a user, I want to mark a task as completed so that I can follow my progress. & \textcolor{umkred}{\bfseries High} & 3 & The state becomes ``done''; counters are updated; completing twice is harmless.\\
+\rowcolor{mist}
+\textbf{US05} & As a user, I want to search for a task so that I can find it quickly. & \textcolor{teal}{\bfseries Low} & 5 & Case-insensitive partial match; empty keyword returns all; no result returns an empty list.\\
+\rowcolor{navy!12}
+\multicolumn{3}{@{}l}{\textbf{Total}} & \textbf{16} & \\
+\end{tabularx}
+\end{minipage}
+\end{center}
+
+\begin{keybox}[Stories are a planning tool]
+The customer does not need to know how the search will be implemented; the
+customer needs to know that US05 costs about five points and can therefore be
+exchanged against US03 plus US04. The story is the unit of \emph{negotiation},
+and the points are the currency.
+\end{keybox}
+
+%=====================================================================
+\section{Exercise 2 --- Small release}
+%=====================================================================
+
+\subsection{Definition}
+XP delivers the smallest thing that is useful, then improves it. Release 1 is
+therefore not ``the To-Do application without the hard parts''; it is the
+thinnest end-to-end slice that the customer can actually use and judge:
+\emph{add a task and see it in the list}. The objective is to produce a small
+but working release rather than to develop the entire application at once.
+
+\begin{center}\footnotesize\begin{minipage}{\linewidth}
+\captionof{table}{Scope of Release 1 (walking skeleton).}
+\label{tab:release1}
+\begin{tabularx}{\textwidth}{@{}L{6.9cm}YL{3.2cm}@{}}
+\rowcolor{navy}
+\thd{Included in Release 1} & \thd{Excluded from Release 1} & \thd{Why excluded now}\\
+\rowcolor{mist}
+Add a task with a non-empty title & Delete, modify, complete & Each is independent; none is needed to validate the core interaction.\\
+\rowcolor{white}
+Display the list of tasks & Search & Low priority; only useful once the list is long.\\
+\rowcolor{mist}
+Refuse a blank title (validation) & Persistence to disk & Deliberately postponed to Release 2, with its own design and tests.\\
+\rowcolor{white}
+In-memory task collection and identifiers & Graphical interface & The command line is enough to demonstrate value; the GUI is a view over the same domain.\\
+\rowcolor{mist}
+A first automated test for adding a task & Priorities & Comes from customer feedback, later.\\
+\end{tabularx}
+\end{minipage}
+\end{center}
+
+\subsection{Expected result}
+At the end of Release 1 the customer must be able to run the two commands below
+and obtain a visible result. This is the acceptance scenario of the release; it
+is replayed at the end of the iteration.
+
+\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=term,caption={Expected behaviour of Release 1 (command-line mock-up).},label={lst:release1}]
+$ todo add "Buy bread"
+Task added: Buy bread
+$ todo list
+1. Buy bread
+$ todo add "   "
+error: a task needs a non-empty title.
+\end{lstlisting}
+\end{minipage}
+
+\subsection{Release plan}
+The project is sliced into four one-week releases (Table~\ref{tab:plan}). The
+order follows value and risk: the core interaction first, then the rest of the
+life cycle, then search, then the feedback item. Each release ends with a
+demonstration to the customer and a re-planning of the next one.
+
+\begin{center}\footnotesize\begin{minipage}{\linewidth}
+\captionof{table}{Release plan of the application.}
+\label{tab:plan}
+\begin{tabularx}{\textwidth}{@{}L{2.3cm}Y C{1.5cm}L{3.3cm}@{}}
+\rowcolor{navy}
+\thd{Release} & \thd{Scope} & \thd{Points} & \thd{Objective}\\
+\rowcolor{mist}
+\textbf{Release 1} & US01 --- add a task and display the list & 3 & Validate the core value and the interaction.\\
+\rowcolor{white}
+\textbf{Release 2} & US02 + US04 --- delete and complete, plus persistence & 6 & Deliver the full life cycle of an existing task.\\
+\rowcolor{mist}
+\textbf{Release 3} & US03 + US05 --- modify and search & 7 & Complete the functional scope of the module.\\
+\rowcolor{white}
+\textbf{Release 4} & US06 --- task priority (customer feedback) & 3 & Answer the feedback collected after Release 1.\\
+\end{tabularx}
+\end{minipage}
+\end{center}
+
+%=====================================================================
+\section{Exercise 3 --- Test-Driven Development}
+%=====================================================================
+
+\subsection{The three laws and the cycle}
+TDD is not ``writing tests''; it is a way of designing code one behaviour at a
+time. Kent Beck's three laws are:
+
+\begin{enumerate}
+  \item you may not write production code until you have written a failing test;
+  \item you may not write more of a test than is sufficient to fail;
+  \item you may not write more production code than is sufficient to make the
+        current test pass.
+\end{enumerate}
+
+The result is the Red--Green--Refactor loop of Figure~\ref{fig:tdd}. The loop is
+short --- minutes, not days --- and each turn adds exactly one verified
+behaviour to the program.
+
+Two consequences follow from the three laws. First, the test suite is a
+by-product of the design rather than an afterthought: every test exists
+because a behaviour was needed, and every behaviour is documented by the test
+that demanded it. Second, the production code stays minimal: a line that no
+test requires is a line the team did not write. A turn that lasts much longer
+than ten minutes is therefore a signal that the chosen behaviour is too large
+and must be split before the next cycle starts.
+
+\begin{center}
+\begin{minipage}{\linewidth}
+\centering
+\begin{tikzpicture}[font=\sffamily\small,
+  state/.style={circle,minimum size=1.5cm,text=white,
+                font=\sffamily\bfseries\scriptsize,inner sep=0pt},
+  flow/.style={-{Latex[length=2.4mm,width=1.8mm]},line width=1.2pt}]
+  \node[state,fill=umkred] (red) at (0,0) {RED};
+  \node[state,fill=umkgreen] (green) at (5.2,0) {GREEN};
+  \node[state,fill=navy] (ref) at (2.6,-2.45) {REFACTOR};
+
+  \draw[flow,umkred!80] (red) to[bend left=18]
+    node[above,font=\scriptsize,text=slate]{write a test that fails} (green);
+  \draw[flow,umkgreen!80] (green) to[bend left=18]
+    node[right,font=\scriptsize,text=slate,align=left]{simplest code\\that passes} (ref);
+  \draw[flow,navy!80] (ref) to[bend left=18]
+    node[left,font=\scriptsize,text=slate,align=right]{remove duplication,\\keep tests green} (red);
+\end{tikzpicture}
+\captionof{figure}{The Red--Green--Refactor cycle applied to each behaviour.}
+\label{fig:tdd}
+\end{minipage}
+\end{center}
+
+\subsection{Cycle 1 --- adding a task}
+\paragraph{Red.} The first test is written before any production code exists.
+It follows the Given--When--Then structure: given an empty list, when the user
+adds ``Complete TP'', then the list contains that task.
+
+\lstinputlisting[language=Python,firstline=15,lastline=28,firstnumber=15,
+  caption={The first test, written before the implementation (\texttt{test\_todo.py}).},
+  label={lst:testadd}]{code/test_todo.py}
+
+Running it against the empty skeleton produces a genuine failure: the method
+exists but does nothing yet.
+
+\begin{minipage}{\linewidth}
+\lstinputlisting[style=term,caption={Red phase: the test fails for the right reason.},
+  label={lst:redadd}]{code/red_add.txt}
+\end{minipage}
+
+\paragraph{Green.} The minimum code that makes the test pass is a task entity, a
+collection and an \texttt{add} method that registers the new task and returns it.
+No validation, no persistence, no interface: those behaviours have no test yet.
+
+\lstinputlisting[language=Python,firstline=87,lastline=92,firstnumber=87,
+  caption={Green phase: the minimal implementation of \texttt{add}.},
+  label={lst:greenadd}]{code/todo.py}
+
+\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=term]
+$ python3 -m pytest -q test_todo.py::test_add_task_appends_it_to_the_list
+.                                                                        [100%]
+1 passed in 0.01s
+\end{lstlisting}
+\end{minipage}
+
+\paragraph{Refactor.} Once the test is green, the code is cleaned without adding
+behaviour: identifier management is extracted into \texttt{\_register}, so that
+loading a file and adding a task share the same rule, and the display format is
+centralised in \texttt{Task.\_\_str\_\_}. The test is run again after each
+micro-step.
+
+\lstinputlisting[language=Python,firstline=82,lastline=85,firstnumber=82,
+  caption={Refactor phase: identifier management extracted into one place.},
+  label={lst:refactoradd}]{code/todo.py}
+
+\subsection{Cycles 2 and 3 --- completing and deleting}
+The same loop is repeated for the other behaviours. For completion, the test
+first asserts the observable state and the counters:
+
+\lstinputlisting[language=Python,firstline=47,lastline=54,firstnumber=47,
+  caption={Cycle 2: the completion test (\texttt{test\_todo.py}).},
+  label={lst:testcomplete}]{code/test_todo.py}
+
+The Red phase fails with \texttt{NotImplementedError}; the Green phase sets
+\texttt{done = True} and returns the task; the Refactor phase extracts
+\texttt{get()} so that completion, deletion and modification all share the same
+controlled ``not found'' error instead of three different exceptions.
+
+For deletion, the test checks both that the task disappears and that accessing it
+afterwards raises the domain error:
+
+\lstinputlisting[language=Python,firstline=75,lastline=83,firstnumber=75,
+  caption={Cycle 3: the deletion test.},
+  label={lst:testdelete}]{code/test_todo.py}
+
+\begin{minipage}{\linewidth}
+\lstinputlisting[style=term,caption={Red phase of cycle 3: the test fails before
+\texttt{delete} is implemented.},label={lst:reddelete}]{code/red_delete.txt}
+\end{minipage}
+
+Table~\ref{tab:cycles} summarises the five cycles actually performed, including
+the modification/search cycle and the two cycles added after the customer
+feedback (priority and persistence).
+
+\begin{center}\footnotesize\renewcommand{\arraystretch}{1.08}\begin{minipage}{\linewidth}
+\captionof{table}{TDD cycles performed on the application.}
+\label{tab:cycles}
+\begin{tabularx}{\textwidth}{@{}L{1.6cm}L{4.0cm}L{3.7cm}YL{3.5cm}@{}}
+\rowcolor{navy}
+\thd{Cycle} & \thd{Test} & \thd{Red} & \thd{Green} & \thd{Refactor}\\
+\rowcolor{mist}
+1 & add a task & \texttt{NotImplementedError} & \texttt{add} + registration & extract \texttt{\_register}, \texttt{\_\_str\_\_}\\
+\rowcolor{white}
+2 & complete a task & \texttt{NotImplementedError} & \texttt{complete} sets the flag & extract \texttt{get}\\
+\rowcolor{mist}
+3 & delete a task & \texttt{NotImplementedError} & \texttt{delete} + existence check & reuse \texttt{get}\\
+\rowcolor{white}
+4 & modify / search & \texttt{NotImplementedError} & \texttt{update}, \texttt{search} & reuse \texttt{Task.clean\_title}\\
+\rowcolor{mist}
+5 & priority / persistence & \texttt{ValidationError} missing, no save & priority field, atomic JSON & extract \texttt{Task.clean\_title}\\
+\end{tabularx}
+\end{minipage}
+\end{center}
+
+\subsection{The complete suite}
+At the end of the iteration the suite contains 21 tests. It is run before every
+commit and on every push; the verbose output below is the actual record of the
+final run.
+
+\begin{minipage}{\linewidth}
+\lstinputlisting[style=term,caption={Final test run (21 passed).},
+  label={lst:fullrun}]{code/full_verbose.txt}
+\end{minipage}
+
+\begin{center}\footnotesize\begin{minipage}{\linewidth}
+\captionof{table}{Test inventory of the application.}
+\label{tab:inventory}
+\begin{tabularx}{\textwidth}{@{}L{5.4cm}C{1.5cm}Y@{}}
+\rowcolor{navy}
+\thd{Behaviour} & \thd{Tests} & \thd{What is verified}\\
+\rowcolor{mist}
+Add a task & 3 & Nominal case, blank title refused, identifiers increasing.\\
+\rowcolor{white}
+Complete a task & 3 & State and counters, unknown identifier, pending list.\\
+\rowcolor{mist}
+Delete a task & 3 & Removal, unknown identifier, identifier not reused.\\
+\rowcolor{white}
+Modify and search & 3 & Title/priority update, invalid priority, case-insensitive search.\\
+\rowcolor{mist}
+Priority (feedback) & 3 & Default value, invalid value, every allowed value.\\
+\rowcolor{white}
+Persistence & 3 & Round trip, missing file, readable JSON.\\
+\rowcolor{navy!12}
+\textbf{Total} & \textbf{21} & \\
+\end{tabularx}
+\end{minipage}
+\end{center}
+
+\begin{keybox}[What TDD changed in the design]
+TDD did not only produce tests. The tests forced three design decisions that a
+``code first'' approach usually postpones: a single controlled error for an
+unknown task (\texttt{TaskNotFound}), a single rule for a valid title
+(\texttt{Task.clean\_title}) and an atomic save that cannot leave a truncated
+file. Each of these decisions was taken because a test required the observable
+behaviour, not because a document prescribed it.
+\end{keybox}
+
+%=====================================================================
+\section{Exercise 4 --- Pair programming}
+%=====================================================================
+
+\subsection{Organisation}
+The two Developers work at one machine. The \emph{driver} has the keyboard and
+writes the code; the \emph{navigator} reviews each line, thinks about the next
+test, spots edge cases and keeps the design coherent. The roles are exchanged
+every 20--25 minutes, at a natural boundary (after a green test), so that both
+developers stay engaged and both understand the whole code.
+
+\begin{center}\footnotesize\begin{minipage}{\linewidth}
+\captionof{table}{Pair-programming sessions of the iteration.}
+\label{tab:pair}
+\begin{tabularx}{\textwidth}{@{}L{3.6cm}L{2.9cm}L{2.9cm}C{1.5cm}Y@{}}
+\rowcolor{navy}
+\thd{Feature} & \thd{Driver} & \thd{Navigator} & \thd{Duration} & \thd{Result}\\
+\rowcolor{mist}
+Add task & Student A & Student B & 25 min & 3 tests green; blank-title rule clarified.\\
+\rowcolor{white}
+Complete task & Student B & Student A & 25 min & 3 tests green; counters added.\\
+\rowcolor{mist}
+Delete task & Student A & Student B & 20 min & 3 tests green; identifier-reuse bug prevented.\\
+\rowcolor{white}
+Refactoring & Student B & Student A & 20 min & \texttt{clean\_title} extracted; suite still green.\\
+\end{tabularx}
+\end{minipage}
+\end{center}
+
+\subsection{Answers to the questions}
+\paragraph{1. What are the advantages of pair programming?}
+\begin{itemize}
+  \item \textbf{Quality.} The navigator reviews the code while it is being
+        written, when a defect costs seconds to fix rather than a debugging
+        session. In this iteration the navigator spotted that deleting the last
+        task would make the next identifier collide with an existing one; a test
+        was added before the fault could reach \texttt{main}.
+  \item \textbf{Shared knowledge.} After four sessions both developers can
+        explain and modify the domain, the persistence and the tests. There is
+        no ``expert'' whose absence blocks the project.
+  \item \textbf{Continuous design review.} Naming, duplication and dead code are
+        discussed immediately; refactoring becomes a habit rather than an
+        occasional event.
+  \item \textbf{Focus and discipline.} The pair respects the TDD cycle: it is
+        harder to skip the red step when a second person is watching.
+\end{itemize}
+
+\paragraph{2. What difficulties did you encounter?}
+The first sessions were slow: the navigator tended to dictate the code instead of
+asking questions, and the driver stopped thinking. Fixing explicit rules (the
+navigator never touches the keyboard, the driver explains each intention before
+typing) restored the rhythm. Role switching also breaks concentration if it
+happens in the middle of a failing test; we moved the switch to green states.
+Finally, pairing doubles the cost per line written, which is only acceptable
+because the defect rate falls and the knowledge is shared.
+
+\paragraph{3. Did code quality improve?}
+Yes, and the improvement is measurable on this small project: three defects were
+caught during the sessions (identifier reuse after deletion, a mutable default
+shared between tasks, an empty title accepted through modification), the suite
+grew from 3 to 21 tests, and the refactorings of Exercise 6 were performed with
+the navigator checking that no behaviour changed. The code is shorter and has a
+single rule for each concept, which is precisely the effect pairing has on
+quality.
+
+%=====================================================================
+\section{Exercise 5 --- Continuous integration}
+%=====================================================================
+
+\subsection{Branches and pull requests}
+Each feature is developed on a short-lived branch created from \texttt{main}.
+The Developer writes the failing test first, then the code, commits both, pushes
+the branch and opens a pull request. The pull request triggers the automated
+pipeline; a second developer reviews it; only a green build with an approving
+review is merged. The branch is deleted immediately afterwards.
+
+\begin{center}
+\begin{minipage}{\linewidth}
+\centering
+\begin{tikzpicture}[font=\sffamily\scriptsize,x=1cm,y=1cm]
+  % main line
+  \draw[line width=1.4pt,navy] (0,0) -- (13.4,0);
+  \node[navy,font=\sffamily\bfseries\small,anchor=east] at (-0.15,0) {main};
+  \foreach \x in {0,2.6,5.2,7.8,10.4,13.0} {
+    \fill[navy] (\x,0) circle (2.6pt);
+  }
+  % branches
+  \foreach \x/\xend/\name/\pr in {%
+      1.3/3.5/feature/add-task/{PR \#1},
+      3.9/6.1/feature/complete-task/{PR \#2},
+      6.5/8.7/feature/delete-task/{PR \#3}} {
+    \draw[line width=0.9pt,umkred] (\x,0) .. controls (\x+0.35,1.15) and (\xend-0.35,1.15) .. (\xend,0);
+    \fill[umkred] (\x,0) circle (2.2pt);
+    \fill[umkred] ({\x+(\xend-\x)/2},0.86) circle (2.2pt);
+    \fill[umkred] (\xend,0) circle (2.2pt);
+    \node[umkred,font=\tiny,anchor=south] at ({\x+(\xend-\x)/2},0.95) {\name};
+    \node[umkgreen,font=\tiny,anchor=west] at ({\xend+0.08},-0.22) {\pr};
+  }
+  \node[font=\tiny,text=slate,anchor=west] at (9.2,0.75)
+    {merge after green CI + review};
+  \draw[-{Latex[length=1.5mm]},slate,line width=0.7pt] (10.6,0.62) -- (12.0,0.12);
+\end{tikzpicture}
+\captionof{figure}{Branch strategy: one short-lived branch per feature, merged into
+\texttt{main} after review and a green pipeline.}
+\label{fig:git}
+\end{minipage}
+\end{center}
+
+\subsection{Commands used}
+\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=term,caption={Workflow for one feature.},label={lst:git}]
+git switch main && git pull
+git switch -c feature/add-task
+# write the failing test, then the code
+python3 -m pytest -q                      # must be green before committing
+git add .
+git commit -m "feat(add): create a task"
+git push -u origin feature/add-task
+gh pr create --fill --base main
+# after review and green checks:
+gh pr merge --squash --delete-branch
+\end{lstlisting}
+\end{minipage}
+
+Commit messages follow a light convention: \texttt{test(...)} for a red commit,
+\texttt{feat(...)} for the green implementation, \texttt{refactor(...)} for a
+behaviour-preserving change and \texttt{fix(...)} for a defect. The history of a
+feature therefore tells the TDD story in three commits.
+
+\subsection{Pull requests}
+\begin{center}\footnotesize\begin{minipage}{\linewidth}
+\captionof{table}{Pull requests of Release 1 and Release 2.}
+\label{tab:pr}
+\begin{tabularx}{\textwidth}{@{}L{1.05cm}L{3.9cm}L{2.6cm}C{2.0cm}YL{1.65cm}@{}}
+\rowcolor{navy}
+\thd{PR} & \thd{Branch} & \thd{Feature} & \thd{Checks} & \thd{Review} & \thd{Merge}\\
+\rowcolor{mist}
+\#1 & feature/add-task & Add a task & 4/4 green & Student B: one remark on the blank title & Squash\\
+\rowcolor{white}
+\#2 & feature/complete-task & Complete a task & 7/7 green & Student A: approved & Squash\\
+\rowcolor{mist}
+\#3 & feature/delete-task & Delete a task & 10/10 green & Student B: asked for the unknown-id test & Squash\\
+\end{tabularx}
+\end{minipage}
+\end{center}
+
+\subsection{The pipeline}
+The pipeline is deliberately minimal: install the dependency, run the whole
+suite on two Python versions. It runs on every push and on every pull request;
+a red pipeline blocks the merge.
+
+\begin{minipage}{\linewidth}
+\lstinputlisting[language={},caption={Continuous-integration pipeline
+(\texttt{.github/workflows/ci.yml}).},label={lst:ci}]{code/ci.yml}
+\end{minipage}
+
+\begin{keybox}[Why integrate frequently]
+XP asks the team to integrate several times a day, not at the end of the
+project. Frequent integration keeps the branches small, so merge conflicts are
+small; it makes \texttt{main} permanently releasable; it turns integration
+defects into immediate, local problems; and it gives the customer a build that
+always reflects the latest decisions. Waiting until the end converts integration
+into an unpredictable project of its own.
+\end{keybox}
+
+%=====================================================================
+\section{Exercise 6 --- Refactoring}
+%=====================================================================
+
+\subsection{The smell}
+The rule ``a title must not be empty'' was implemented in three places: in
+\texttt{Task.\_\_post\_init\_\_}, in \texttt{TaskManager.add} and in
+\texttt{TaskManager.update}. The three copies were not equivalent: only two of
+them trimmed the title, and a change of message required three edits. This is
+the classic \emph{duplicated code} smell, and it is exactly what the tests make
+safe to remove.
+
+Concretely, the rule appears in three places:
+\begin{itemize}
+  \item \texttt{Task.\_\_post\_init\_\_} strips the title and refuses an empty
+        one, so any \texttt{Task} built directly is protected;
+  \item \texttt{TaskManager.add} repeats exactly the same two operations before
+        constructing the task, which is redundant because the constructor
+        validates the title again;
+  \item \texttt{TaskManager.update} validates the new title, but only when it is
+        not \texttt{None}; the priority field follows a separate rule.
+\end{itemize}
+The duplication is not harmless. The three copies can drift apart, and a change
+of message or of rule requires three coordinated edits. A single missed copy
+produces inconsistent behaviour between creation and modification, which is
+precisely the kind of defect the test suite is meant to expose.
+
+\begin{minipage}{\linewidth}
+\lstinputlisting[language=Python,caption={Before refactoring: the title rule is
+duplicated in \texttt{add} and \texttt{update} (and in the entity).},
+label={lst:before}]{code/snippet_before.py}
+\end{minipage}
+
+\subsection{The refactoring}
+The rule is moved to a single static method of the entity,
+\texttt{Task.clean\_title}, used by the constructor and by \texttt{update}.
+\texttt{add} simply constructs a \texttt{Task}, which validates itself. The
+operation is a \emph{Extract Method} followed by \emph{Move Method}; it does not
+change any observable behaviour.
+
+\begin{minipage}{\linewidth}
+\lstinputlisting[language=Python,caption={After refactoring: one rule, used by the
+constructor and by \texttt{update}.},label={lst:after}]{code/snippet_after.py}
+\end{minipage}
+
+\begin{center}\footnotesize\begin{minipage}{\linewidth}
+\captionof{table}{Before/after summary of the refactoring.}
+\label{tab:refactor}
+\begin{tabularx}{\textwidth}{@{}L{4.4cm}YL{4.2cm}@{}}
+\rowcolor{navy}
+\thd{Before refactoring} & \thd{Refactoring applied} & \thd{After refactoring}\\
+\rowcolor{mist}
+Duplicated validation in three methods & Extract Method + Move Method & One reusable method, \texttt{Task.clean\_title}\\
+\rowcolor{white}
+Three copies of the error message & Single source of truth & One message, changed in one place\\
+\rowcolor{mist}
+\texttt{add} and \texttt{update} behave differently on spaces & Unify the rule & Identical behaviour for creation and modification\\
+\rowcolor{white}
+Difficult to maintain and to review & Smaller public methods & Easier to read, test and extend\\
+\end{tabularx}
+\end{minipage}
+\end{center}
+
+\subsection{Why must the tests be run after refactoring?}
+Because refactoring is \emph{defined} as a change of structure that does not
+change behaviour. The tests are the only objective evidence that the behaviour
+has been preserved: without them, ``refactoring'' is indistinguishable from
+``rewriting and hoping''. Running the suite after each small step gives a safety
+net that makes aggressive clean-up rational; a red test after a refactoring
+means the refactoring changed something and must be corrected or reverted before
+continuing.
+
+The suite was run immediately before and immediately after the change; both runs
+are green, which is the expected outcome of a correct refactoring.
+
+\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=term,caption={The behaviour is unchanged: the same 21 tests pass before and after.}]
+$ python3 -m pytest -q          # before refactoring
+21 passed in 0.05s
+$ python3 -m pytest -q          # after refactoring
+21 passed in 0.04s
+\end{lstlisting}
+\end{minipage}
+
+%=====================================================================
+\section{Exercise 7 --- Customer feedback}
+%=====================================================================
+
+At the end of Release 1 the customer says: ``Users would like to assign a
+priority (High, Medium, Low) to each task.''
+
+\subsection{Answers to the questions}
+\paragraph{1. Is this a new requirement?}
+Yes. It is neither a defect nor a clarification of US01: the release does exactly
+what was agreed (add and display a task). It is a new requirement that emerges
+from using the software, which is the expected purpose of a small release.
+
+\paragraph{2. How should the team represent it?}
+As a new user story, with the same format as the others, an estimate and
+acceptance criteria. The story is added to the release plan and enters the next
+iteration; it is not implemented on the spot, because doing so would break the
+iteration's plan and skip the test-first discipline.
+
+\paragraph{3. Should the team implement it immediately?}
+No. The team first finishes Release 1 and demonstrates it, then the customer
+confirms the priority of the new story relative to the remaining ones. Here the
+customer judges it more important than search (US05, Low): it becomes US06, High,
+3 points, scheduled in Release 4 (or earlier if a release is re-scoped).
+
+\paragraph{4. What should happen to the existing functionality?}
+Nothing visible: existing tasks must keep working and receive the default
+priority \emph{Medium}. The change is additive: a new field with a default value,
+a new column in the list, and a new validation. The regression suite is the
+guarantee that the old features still behave as before, and the JSON format must
+remain readable when an old file has no priority field.
+
+\subsection{The new user story}
+\begin{center}
+\colorbox{mist}{\parbox{0.94\textwidth}{\small
+\textbf{US06 --- Task priority.}\quad
+\emph{As a user, I want to assign a priority (High, Medium, Low) to a task so
+that I can identify the most important tasks.}\\[3pt]
+\textbf{Acceptance criteria:} a priority is chosen at creation and can be changed;
+the default is \emph{Medium}; an unknown priority is refused; the list shows the
+priority; a file written before this feature loads with the default priority.\\[2pt]
+\textbf{Estimate:} 3 points \quad$\bullet$\quad \textbf{Priority:} High
+\quad$\bullet$\quad \textbf{Release:} 4 (or the first release with spare capacity).}}
+\end{center}
+
+\subsection{Impact analysis}
+\begin{center}\footnotesize\begin{minipage}{\linewidth}
+\captionof{table}{Impact of US06 on the existing code and tests.}
+\label{tab:impact}
+\begin{tabularx}{\textwidth}{@{}L{2.6cm}YL{4.2cm}@{}}
+\rowcolor{navy}
+\thd{Layer} & \thd{Change} & \thd{Test added}\\
+\rowcolor{mist}
+Entity \texttt{Task} & New field \texttt{priority}, default \texttt{"Medium"}, validated against the three allowed values. & Default value; invalid value refused.\\
+\rowcolor{white}
+Operations & \texttt{add} and \texttt{update} accept an optional priority. & Update of the priority; every allowed value.\\
+\rowcolor{mist}
+Persistence & Field written to JSON; an old file without the field still loads (dataclass default). & Round trip with a priority; loading an old file.\\
+\rowcolor{white}
+Presentation & A priority column in the list; option \texttt{--priority} in the CLI. & Manual verification in the demonstration.\\
+\end{tabularx}
+\end{minipage}
+\end{center}
+
+\begin{keybox}[Small releases make feedback cheap]
+The customer could ask for priorities because Release 1 existed. In a
+single-delivery project the same remark would have arrived after the whole
+application was built. XP does not avoid late requirements; it arranges for them
+to arrive while the code is still small, tested and easy to extend.
+\end{keybox}
+
+%=====================================================================
+\section{Exercise 8 --- XP practices}
+%=====================================================================
+
+\begin{center}\footnotesize\renewcommand{\arraystretch}{1.15}\begin{minipage}{\linewidth}
+\captionof{table}{The eight XP practices and their concrete application in the practical work.}
+\label{tab:practices}
+\begin{tabularx}{\textwidth}{@{}L{3.3cm}Y@{}}
+\rowcolor{navy}
+\thd{XP practice} & \thd{Application in the TP}\\
+\rowcolor{mist}
+\textbf{User stories} & Five stories written with the customer in the
+``As a \ldots, I want \ldots, so that \ldots'' format, each with acceptance
+criteria and a story-point estimate (Table~\ref{tab:stories}).\\
+\rowcolor{white}
+\textbf{Small releases} & Release 1 contains only ``add and display a task''.
+Four one-week releases progressively add the life cycle, search and priority
+(Table~\ref{tab:plan}).\\
+\rowcolor{mist}
+\textbf{TDD} & Every behaviour starts with a failing test. The report records the
+Red output, the minimal Green code and the Refactor step for add, complete and
+delete; the suite ends with 21 tests (Section~4).\\
+\rowcolor{white}
+\textbf{Pair programming} & Two Developers, one keyboard, roles exchanged every
+20--25 minutes at a green test; three defects caught by the navigator
+(Table~\ref{tab:pair}).\\
+\rowcolor{mist}
+\textbf{Continuous integration} & One branch per feature, pull request, review,
+green pipeline, squash merge into \texttt{main}; the pipeline runs the 21 tests
+on Python 3.11 and 3.12 (Section~6).\\
+\rowcolor{white}
+\textbf{Refactoring} & The duplicated title validation is replaced by a single
+\texttt{Task.clean\_title}; the same tests pass before and after
+(Section~7).\\
+\rowcolor{mist}
+\textbf{Customer feedback} & The priority request becomes US06, estimated and
+planned in the next release instead of being implemented on the spot
+(Section~8).\\
+\rowcolor{white}
+\textbf{Simple design} & No database, no web framework, no dependency beyond
+\texttt{pytest}: the smallest structure that satisfies the tests. The JSON file
+and the standard library are enough for the expected volume.\\
+\end{tabularx}
+\end{minipage}
+\end{center}
+
+%=====================================================================
+\section{Exercise 9 --- The XP development cycle}
+%=====================================================================
+
+\subsection{The cycle}
+Figure~\ref{fig:cycle} reproduces and completes the cycle of the practical work.
+It is not a waterfall with small boxes: every arrow is a feedback path, and the
+last step (``next feature'') sends the team back to the user stories with more
+knowledge than it had at the beginning.
+
+\begin{center}
+\begin{minipage}{\linewidth}
+\centering
+\begin{tikzpicture}[font=\sffamily\scriptsize,
+  stage/.style={rounded corners=3pt,draw=navy!40,fill=mist,
+               minimum width=4.35cm,minimum height=0.82cm,align=center,inner sep=2pt},
+  flow/.style={-{Latex[length=1.8mm,width=1.4mm]},line width=0.9pt,color=slate!85},
+  back/.style={-{Latex[length=1.8mm,width=1.4mm]},line width=0.9pt,color=umkred,dashed}]
+
+  \node[stage] (c1) at (0,0)      {Customer requirements};
+  \node[stage] (c2) at (0,-1.15)  {User stories};
+  \node[stage] (c3) at (0,-2.30)  {Simple design};
+  \node[stage] (c4) at (0,-3.45)  {TDD};
+  \node[stage] (c5) at (0,-4.60)  {Pair programming};
+  \node[stage] (c6) at (0,-5.75)  {Continuous integration};
+
+  \node[stage] (c7) at (6.3,-5.75)  {Testing};
+  \node[stage] (c8) at (6.3,-4.60)  {Small release};
+  \node[stage] (c9) at (6.3,-3.45)  {Customer feedback};
+  \node[stage] (c10) at (6.3,-2.30) {Refactoring};
+  \node[stage] (c11) at (6.3,-1.15) {Next feature};
+
+  \foreach \a/\b in {c1/c2,c2/c3,c3/c4,c4/c5,c5/c6,c6/c7,c7/c8,c8/c9,c9/c10,c10/c11}
+    \draw[flow] (\a) -- (\b);
+
+  \draw[back] (c11.north) -- (6.3,1.3) -- (-3.0,1.3) -- (-3.0,-1.15) -- (c2.west);
+  \node[umkred,font=\tiny,anchor=south] at (1.6,1.32)
+    {next iteration: new or re-estimated stories};
+\end{tikzpicture}
+\captionof{figure}{The XP development cycle used in the practical work.}
+\label{fig:cycle}
+\end{minipage}
+\end{center}
+
+\subsection{Reading the cycle}
+\begin{itemize}
+  \item \textbf{Customer requirements $\rightarrow$ user stories.} The customer
+        expresses a need; the team turns it into small, estimable, testable
+        stories with acceptance criteria.
+  \item \textbf{Simple design.} The team chooses the simplest design that can
+        satisfy the current stories --- for Release 1, an in-memory list and a
+        command-line interface, not a database and a framework.
+  \item \textbf{TDD, pairing, integration.} The stories are implemented one
+        behaviour at a time, in pairs, on short branches, with the suite green
+        before every merge.
+  \item \textbf{Testing and small release.} When the release is green and
+        demonstrable, it is delivered; the customer sees working software, not a
+        status report.
+  \item \textbf{Feedback and refactoring.} The customer's reaction may add,
+        remove or re-prioritise stories; the team cleans the design while the
+        code is small.
+  \item \textbf{Next feature.} The cycle restarts with better information.
+\end{itemize}
+
+\subsection{Why repeat the cycle instead of performing it once?}
+Because the purpose of the cycle is not to \emph{produce} the application but to
+\emph{learn} what the application should be. A single pass would require the
+customer to specify everything correctly at the start, the team to design
+everything before testing anything, and the first feedback to arrive when the
+architecture is already frozen. Repeating the cycle:
+
+\begin{itemize}
+  \item delivers value early and often, so the customer can correct the direction
+        while correction is cheap;
+  \item retires risk incrementally: the uncertain parts (storage, priority) are
+        built and tested in small increments rather than in a final phase;
+  \item lets the design emerge from tested code and continuous refactoring,
+        instead of being guessed up front;
+  \item keeps the cost of change low, because each iteration is protected by an
+        automated regression suite;
+  \item improves the team's estimates: velocity measured on a small release is
+        far more reliable than an estimate made before any code exists.
+\end{itemize}
+
+%=====================================================================
+\section{Conclusion}
+%=====================================================================
+
+This practical work applied the eight XP practices to a deliberately small
+product, and the smallness is what makes the practices visible. The five user
+stories are small enough to be estimated and tested; Release 1 is small enough to
+be delivered in a week; each test is small enough to fail for one reason; each
+refactoring is small enough to be verified by the existing suite.
+
+The TDD log is the heart of the report. It shows that the tests were not written
+afterwards to document finished code: they were written first, they failed for
+the expected reason, and they drove the design --- a single \texttt{TaskNotFound}
+error, a single title rule, an atomic save. Pair programming and continuous
+integration then kept those decisions coherent between two developers, and the
+refactoring of duplicated validation showed why the tests must be run after every
+structural change.
+
+Finally, the customer feedback on priorities illustrates the economic argument
+of XP. Because Release 1 existed, the customer could ask for something concrete;
+because the code was tested and simple, the new story could be estimated at three
+points and scheduled without reworking what already worked. This is the meaning
+of the XP cycle: not a single plan executed once, but a short loop of design,
+test, delivery and feedback that turns uncertainty into working software.
+
+%=====================================================================
+\clearpage
+\appendix
+
+\section{The delivered application}
+%=====================================================================
+
+The application is written in Python 3 with the standard library and
+\texttt{pytest}. It follows a three-layer organisation: \texttt{todo.py} for the
+domain and persistence, \texttt{cli.py} for the command line, \texttt{gui.py} for
+an optional Tkinter view. The domain and the complete test suite are reproduced
+below, because in an XP project the tests are part of the deliverable.
+
+\subsection*{Project structure}
+\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=term]
+TodoApp/
+  todo.py                  domain model (Task, TaskManager, JSON store)
+  cli.py                   command-line interface
+  gui.py                   optional Tkinter interface
+  test_todo.py             21 automated tests (TDD)
+  requirements.txt         pytest
+  .github/workflows/ci.yml continuous integration
+  README.md                usage and design notes
+\end{lstlisting}
+\end{minipage}
+
+\subsection*{Usage}
+\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=term,caption={Command-line session on the final build.}]
+$ python3 cli.py add "Write the XP report" --priority High
+Added task 1: Write the XP report (High)
+$ python3 cli.py add "Prepare the demo"
+Added task 2: Prepare the demo (Medium)
+$ python3 cli.py done 2
+Completed task 2: Prepare the demo
+$ python3 cli.py list
+  [ ]   1  Write the XP report  High
+  [x]   2  Prepare the demo    Medium
+$ python3 cli.py stats
+2 task(s): 1 done, 1 open
+\end{lstlisting}
+\end{minipage}
+
+\subsection*{Test suite}
+\lstinputlisting[language=Python,caption={The complete test suite
+(\texttt{test\_todo.py}).},label={lst:tests}]{code/test_todo.py}
+
+\subsection*{Domain model}
+\lstinputlisting[language=Python,caption={The domain model
+(\texttt{todo.py}).},label={lst:todo6}]{code/todo.py}
+
+%=====================================================================
+\section{Deliverables checklist}
+%=====================================================================
+
+\begin{center}\footnotesize\begin{minipage}{\linewidth}
+\captionof{table}{Mapping between the required deliverables and the report.}
+\label{tab:deliverables6}
+\begin{tabularx}{\textwidth}{@{}YL{6.4cm}C{1.5cm}@{}}
+\rowcolor{navy}
+\thd{Deliverable} & \thd{Where it is addressed} & \thd{Status}\\
+\rowcolor{mist}
+At least 5 user stories & Exercise 1, Table~\ref{tab:stories} & \textcolor{umkgreen}{\bfseries Done}\\
+\rowcolor{white}
+Definition of Release 1 & Exercise 2, Table~\ref{tab:release1}, Listing~\ref{lst:release1} & \textcolor{umkgreen}{\bfseries Done}\\
+\rowcolor{mist}
+At least 3 TDD test cases & Exercise 3, Listings~\ref{lst:testadd}--\ref{lst:testdelete} & \textcolor{umkgreen}{\bfseries Done}\\
+\rowcolor{white}
+Red--Green--Refactor results & Exercise 3, Tables~\ref{tab:cycles}, \ref{tab:inventory}, Listing~\ref{lst:redadd} & \textcolor{umkgreen}{\bfseries Done}\\
+\rowcolor{mist}
+Pair-programming activity & Exercise 4, Table~\ref{tab:pair} & \textcolor{umkgreen}{\bfseries Done}\\
+\rowcolor{white}
+Git branches and commits & Exercise 5, Figure~\ref{fig:git}, Listing~\ref{lst:git} & \textcolor{umkgreen}{\bfseries Done}\\
+\rowcolor{mist}
+At least one pull request & Exercise 5, Table~\ref{tab:pr} & \textcolor{umkgreen}{\bfseries Done}\\
+\rowcolor{white}
+One refactoring example & Exercise 6, Listings~\ref{lst:before}, \ref{lst:after} & \textcolor{umkgreen}{\bfseries Done}\\
+\rowcolor{mist}
+Updated user story after feedback & Exercise 7, US06 and Table~\ref{tab:impact} & \textcolor{umkgreen}{\bfseries Done}\\
+\rowcolor{white}
+Completed XP-practices table & Exercise 8, Table~\ref{tab:practices} & \textcolor{umkgreen}{\bfseries Done}\\
+\rowcolor{mist}
+Software application & Appendix A, Listings~\ref{lst:tests}, \ref{lst:todo6} & \textcolor{umkgreen}{\bfseries Done}\\
+\end{tabularx}
+\end{minipage}
+\end{center}
+
+%=====================================================================
+\clearpage
+\addcontentsline{toc}{section}{References}
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}
+
+\bibitem{xp}
+K.~Beck and C.~Andres, \emph{Extreme Programming Explained: Embrace Change},
+2nd ed., Addison-Wesley, Boston, 2004.
+
+\bibitem{tdd}
+K.~Beck, \emph{Test-Driven Development: By Example}, Addison-Wesley, Boston,
+2003.
+
+\bibitem{fowler}
+M.~Fowler, \emph{Refactoring: Improving the Design of Existing Code}, 2nd ed.,
+Addison-Wesley, Boston, 2018.
+
+\bibitem{manifesto}
+K.~Beck, M.~Beedle, A.~van Bennekum, A.~Cockburn, W.~Cunningham, M.~Fowler,
+\emph{et al.}, \emph{Manifesto for Agile Software Development}, 2001.
+Available at: \url{https://agilemanifesto.org}.
+
+\bibitem{martin}
+R.~C.~Martin, \emph{Clean Code: A Handbook of Agile Software Craftsmanship},
+Prentice Hall, Upper Saddle River, NJ, 2008.
+
+\bibitem{course}
+H.~Ouaar, \emph{Agile Management Methods --- Chapter 4: Extreme Programming},
+course material, Department of Computer Science, Mohamed Khider University of
+Biskra, 2026/2027.
+
+\end{thebibliography}
+
+\end{document}

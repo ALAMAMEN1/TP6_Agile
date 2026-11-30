@@ -1,0 +1,26 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________________ test_add_task_appends_it_to_the_list _____________________
+
+    def test_add_task_appends_it_to_the_list():
+        # Given an empty list
+        manager = TaskManager()
+    
+        # When the user adds "Complete TP"
+>       task = manager.add("Complete TP")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_todo.py:22: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <todo.TaskManager object at 0x7a4139089e80>, title = 'Complete TP'
+priority = 'Medium'
+
+    def add(self, title: str, priority: str = DEFAULT_PRIORITY) -> Task:
+>       raise NotImplementedError("not implemented yet")
+E       NotImplementedError: not implemented yet
+
+todo.py:88: NotImplementedError
+=========================== short test summary info ============================
+FAILED tests/test_todo.py::test_add_task_appends_it_to_the_list - NotImplemen...
+1 failed in 0.04s

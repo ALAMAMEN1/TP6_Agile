@@ -1,0 +1,23 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________________________ test_delete_task_removes_it __________________________
+
+    def test_delete_task_removes_it():
+        manager = TaskManager()
+        task = manager.add("Temporary task")
+    
+>       manager.delete(task.id)
+
+tests/test_todo.py:79: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <todo.TaskManager object at 0x7178a95d5e80>, task_id = 1
+
+    def delete(self, task_id: int) -> None:
+>       raise NotImplementedError("not implemented yet")
+E       NotImplementedError: not implemented yet
+
+todo.py:117: NotImplementedError
+=========================== short test summary info ============================
+FAILED tests/test_todo.py::test_delete_task_removes_it - NotImplementedError:...
+1 failed in 0.03s

@@ -1,0 +1,23 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________________ test_complete_task_marks_it_as_done ______________________
+
+    def test_complete_task_marks_it_as_done():
+        manager = TaskManager()
+        task = manager.add("Complete TP")
+    
+>       manager.complete(task.id)
+
+tests/test_todo.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <todo.TaskManager object at 0x7568ec065e80>, task_id = 1
+
+    def complete(self, task_id: int) -> Task:
+>       raise NotImplementedError("not implemented yet")
+E       NotImplementedError: not implemented yet
+
+todo.py:111: NotImplementedError
+=========================== short test summary info ============================
+FAILED tests/test_todo.py::test_complete_task_marks_it_as_done - NotImplement...
+1 failed in 0.03s
