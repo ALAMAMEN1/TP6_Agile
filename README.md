@@ -43,6 +43,12 @@ python3 code/gui.py                    # graphical interface
 - Customer feedback: priority (High / Medium / Low) added as US06
 - Simple design: standard library, JSON storage, no framework
 
+
+## Documentation
+
+- [`docs/XP_PRACTICES.md`](docs/XP_PRACTICES.md) — XP practices mapped to the report and the code
+- [`docs/PULL_REQUESTS.md`](docs/PULL_REQUESTS.md) — branch and pull-request workflow
+
 ## Author
 
 **Mamen Ala Eddine** — Group 1, Section 1 — Registration No. 202335264515
